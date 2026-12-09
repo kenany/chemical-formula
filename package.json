@@ -5,28 +5,44 @@
   "keywords": [
     "chemistry"
   ],
+  "license": "MIT",
+  "author": "Kenan Yildirim <kenan@kenany.me> (https://kenany.me/)",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kenany/chemical-formula.git"
   },
-  "license": "MIT",
-  "author": "Kenan Yildirim <kenan@kenany.me> (https://kenany.me/)",
-  "main": "index.js",
+  "type": "commonjs",
+  "types": "dist/index.d.cts",
+  "main": "dist/index.cjs",
+  "exports": {
+    ".": {
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./*.mjs": {
+      "default": "./dist/*.mjs"
+    },
+    "./*.cjs": {
+      "default": "./dist/*.cjs"
+    },
+    "./*": {
+      "import": "./dist/*.mjs",
+      "require": "./dist/*.cjs"
+    }
+  },
   "files": [
-    "index.js",
+    "dist",
     "LICENSE.txt"
   ],
-  "directories": {
-    "test": "test"
-  },
   "engines": {
-    "node": "22 || >=24"
+    "node": "^22.12.0 || 24 || >=26"
   },
   "scripts": {
-    "coverage": "nyc npm test",
-    "lint": "biome check .",
-    "test": "tape test/index.js",
-    "release": "semantic-release"
+    "build": "tsdown && tsc --noEmit",
+    "lint": "biome check",
+    "test": "vitest run",
+    "publint": "publint --strict",
+    "prepare": "pnpm build"
   },
   "dependencies": {
     "chemical-symbols": "^3.0.0",
@@ -34,14 +50,16 @@
     "lodash.isfinite": "^3.3.2"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@containerbase/semantic-release-pnpm": "1.4.4",
     "@kenan/biome-config": "1.6.0",
+    "@types/lodash.indexof": "4.0.9",
+    "@types/lodash.isfinite": "3.3.9",
     "conventional-changelog-conventionalcommits": "9.3.1",
-    "lodash.foreach": "4.5.0",
-    "lodash.isfunction": "3.0.9",
-    "nyc": "18.0.0",
-    "semantic-release": "25.0.9",
-    "tape": "5.11.0"
+    "publint": "0.3.25",
+    "semantic-release": "26.0.1",
+    "tsdown": "0.23.8",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   }
 }

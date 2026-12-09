@@ -22,6 +22,11 @@ jobs:
       packages: write
       pull-requests: write
     steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,19 +34,18 @@ jobs:
           filter: blob:none
           show-progress: false
 
-      - run: corepack enable
-
-      - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - name: Setup pnpm with runtime
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
-          node-version: 24.22.3
-          cache: pnpm
+          cache: true
+          runtime: node@26.14.0
+          version: 12.27.0
 
       - name: Install dependencies
         run: pnpm install
 
-      - name: Release
-        run: pnpm run release
+      - name: semantic-release
+        run: pnpm semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           LOG_LEVEL: debug

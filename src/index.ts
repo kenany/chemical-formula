@@ -1,6 +1,6 @@
-const symbols = require('chemical-symbols');
-const isFinite = require('lodash.isfinite');
-const indexOf = require('lodash.indexof');
+import symbols from 'chemical-symbols';
+import indexOf from 'lodash.indexof';
+import isFinite from 'lodash.isfinite';
 
 // Normalization patterns for input preprocessing
 const DOT_CHARS_REGEX = /[\u22C5\u2022\u2219\u30FB]/g; // ⋅ (U+22C5), • (U+2022), ∙ (U+2219), ・ (U+30FB)
@@ -13,10 +13,10 @@ const WHITESPACE_REGEX = /(\s|\u200B|\u200C|\u200D|\uFEFF)+/g; // All whitespace
  * Parse an integer string with strict validation.
  * Only accepts strings that represent valid integers.
  *
- * @param {string} value - The string to parse
- * @returns {number} The parsed integer, or NaN if invalid
+ * @param value The string to parse
+ * @returns The parsed integer, or NaN if invalid
  */
-function strictParseInt(value) {
+function strictParseInt(value: string): number {
   if (/^[-+]?\d+$/.test(value)) {
     return Number(value);
   }
@@ -26,10 +26,10 @@ function strictParseInt(value) {
 /**
  * Get the atomic number for a chemical element symbol.
  *
- * @param {string} symbol - The chemical element symbol (e.g., 'H', 'He', 'Li')
- * @returns {number} The atomic number (1-based), or -1 if not found
+ * @param symbol The chemical element symbol (e.g., 'H', 'He', 'Li')
+ * @returns The atomic number (1-based), or -1 if not found
  */
-function getAtomicNumber(symbol) {
+function getAtomicNumber(symbol: string): number {
   const index = indexOf(symbols, symbol);
   return index > -1 ? index + 1 : -1;
 }
@@ -41,11 +41,11 @@ function getAtomicNumber(symbol) {
  * for common structural errors. This function is called both at the top level
  * and for inner groups to catch malformed hydrate notation introduced by slicing.
  *
- * @param {string} input - The formula string to normalize and validate
- * @returns {string} The normalized formula string
+ * @param input The formula string to normalize and validate
+ * @returns The normalized formula string
  * @throws {Error} If the formula has structural errors
  */
-function normalizeAndValidate(input) {
+function normalizeAndValidate(input: string): string {
   // Normalize dot characters to middle dot (·)
   let normalized = input.replace(DOT_CHARS_REGEX, '\u00B7');
 
@@ -90,36 +90,48 @@ function normalizeAndValidate(input) {
  * The parser uses recursive descent to handle nested groups and properly
  * cascades multipliers through scope boundaries (parentheses).
  *
- * @param {string} formula - The chemical formula to parse
- * @returns {Object} Object with element symbols as keys and counts as values
+ * @param formula The chemical formula to parse
+ * @returns Object with element symbols as keys and counts as values
  * @throws {Error} If formula is invalid or contains unknown elements
  *
  * @example
+ * ```ts
  * chemicalFormula('H2O')
  * // => {H: 2, O: 1}
+ * ```
  *
  * @example
+ * ```ts
  * chemicalFormula('Al2(SO4)3')
  * // => {Al: 2, S: 3, O: 12}
+ * ```
  *
  * @example
+ * ```ts
  * chemicalFormula('CuSO4·5H2O')
  * // => {Cu: 1, S: 1, O: 9, H: 10}
+ * ```
  *
  * @example
+ * ```ts
  * chemicalFormula('CuSO4·5H2O·2NH3')
  * // => {Cu: 1, S: 1, O: 9, H: 16, N: 2}
+ * ```
  *
  * @example
+ * ```ts
  * chemicalFormula('(CuSO4·5H2O)2')
  * // => {Cu: 2, S: 2, O: 18, H: 20}
+ * ```
  *
  * @example
+ * ```ts
  * chemicalFormula('((NH3·H2O)2)3')
  * // => {N: 6, H: 30, O: 6}
  * // Nested scope-on-scope: outer multiplier cascades through nested parentheses
+ * ```
  */
-function chemicalFormula(formula) {
+export function chemicalFormula(formula: string): Record<string, number> {
   if (!formula || typeof formula !== 'string') {
     throw new Error('Invalid chemical formula');
   }
@@ -127,16 +139,16 @@ function chemicalFormula(formula) {
   // Normalize and validate the top-level formula
   formula = normalizeAndValidate(formula);
 
-  const elements = {};
+  const elements: Record<string, number> = {};
 
   /**
    * Add an element count to the elements object.
    * If the element already exists, add to its count.
    *
-   * @param {string} element - The element symbol
-   * @param {number} count - The count to add
+   * @param element The element symbol
+   * @param count The count to add
    */
-  function addElement(element, count) {
+  function addElement(element: string, count: number): void {
     elements[element] = (elements[element] || 0) + count;
   }
 
@@ -157,15 +169,19 @@ function chemicalFormula(formula) {
    * - Each element gets: elementSubscript * multiplier
    * - So O4 becomes: 4 * 3 = 12
    *
-   * @param {string} str - The string to parse
-   * @param {number} multiplier - The cumulative multiplier from parent groups
-   * @param {number} [scopeMultiplier] - The multiplier from parent scope (parentheses) only.
+   * @param str The string to parse
+   * @param multiplier The cumulative multiplier from parent groups
+   * @param scopeMultiplier The multiplier from parent scope (parentheses) only.
    *                                      Differs from multiplier when dots are encountered.
    *                                      Dots reset multiplier but preserve scopeMultiplier,
    *                                      preventing cascading across sequential hydrates while
    *                                      allowing nested parentheses to apply their multiplier.
    */
-  function parseGroup(str, multiplier, scopeMultiplier) {
+  function parseGroup(
+    str: string,
+    multiplier?: number,
+    scopeMultiplier?: number
+  ): void {
     // Key insight for hydrate notation:
     // - multiplier: cumulative from ALL parent scopes (resets at dots)
     // - scopeMultiplier: cumulative from PARENTHESES only (ignores dots)
@@ -332,5 +348,3 @@ function chemicalFormula(formula) {
 
   return elements;
 }
-
-module.exports = chemicalFormula;
